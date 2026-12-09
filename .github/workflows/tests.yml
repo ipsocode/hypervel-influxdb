@@ -38,6 +38,32 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Restore the last hypervel/components commit main passed against
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .components-good
+          key: components-good-
+          restore-keys: components-good-
+
+      - name: Require that commit
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          ref=$(cat .components-good 2> /dev/null || true)
+          rm -f .components-good
+          if [[ ! "${ref}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::notice::No hypervel/components commit is recorded as passing on main, so this run installs the head of 0.4."
+            exit 0
+          fi
+          wanted=$(php -r 'echo json_decode((string) file_get_contents("composer.json"), true)["require"]["hypervel/components"] ?? "";')
+          if [[ "${wanted}" != "0.4.x-dev" ]]; then
+            echo "::notice::composer.json requires hypervel/components ${wanted:-nothing}, not 0.4.x-dev, so this run installs what it asks for."
+            exit 0
+          fi
+          composer require --no-update --no-interaction "hypervel/components:0.4.x-dev#${ref}"
+          echo "This run installs hypervel/components ${ref}, the last commit main passed against."
+
       - name: Install dependencies
         uses: ipsocode/hypervel-packages-ci/tests/install@ed1673a0c70ab3fa9f5e93e804db084b51eeb34e # v1
         with:
@@ -68,6 +94,32 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Restore the last hypervel/components commit main passed against
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .components-good
+          key: components-good-
+          restore-keys: components-good-
+
+      - name: Require that commit
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          ref=$(cat .components-good 2> /dev/null || true)
+          rm -f .components-good
+          if [[ ! "${ref}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::notice::No hypervel/components commit is recorded as passing on main, so this run installs the head of 0.4."
+            exit 0
+          fi
+          wanted=$(php -r 'echo json_decode((string) file_get_contents("composer.json"), true)["require"]["hypervel/components"] ?? "";')
+          if [[ "${wanted}" != "0.4.x-dev" ]]; then
+            echo "::notice::composer.json requires hypervel/components ${wanted:-nothing}, not 0.4.x-dev, so this run installs what it asks for."
+            exit 0
+          fi
+          composer require --no-update --no-interaction "hypervel/components:0.4.x-dev#${ref}"
+          echo "This run installs hypervel/components ${ref}, the last commit main passed against."
 
       - name: Install dependencies
         uses: ipsocode/hypervel-packages-ci/tests/install@ed1673a0c70ab3fa9f5e93e804db084b51eeb34e # v1

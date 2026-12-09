@@ -73,6 +73,20 @@ jobs:
           min-coverage: '100'
           upload-coverage: 'false'
 
+      - name: Record the commit as the last one main passed against
+        if: ${{ steps.components.outputs.ref != '' }}
+        shell: bash
+        env:
+          REF: ${{ steps.components.outputs.ref }}
+        run: echo "${REF}" > .components-good
+
+      - name: Save the record
+        if: ${{ steps.components.outputs.ref != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .components-good
+          key: components-good-${{ steps.components.outputs.ref }}-${{ github.run_id }}
+
       - name: Remember the commit was tested
         if: ${{ always() && steps.install.outcome == 'success' }}
         uses: ipsocode/hypervel-packages-ci/upstream/remember@ed1673a0c70ab3fa9f5e93e804db084b51eeb34e # v1
