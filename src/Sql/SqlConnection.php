@@ -107,9 +107,12 @@ class SqlConnection extends Connection
                 return [];
             }
 
+            /** @var array<int, mixed> $positional */
+            $positional = $this->prepareBindings($bindings);
+
             return $this->getApi()->query(
                 $this->getDatabaseName(),
-                $this->getQueryGrammar()->substituteBindingsIntoRawSql($query, $this->prepareBindings($bindings)),
+                $this->getQueryGrammar()->substituteBindingsIntoRawSql($query, $positional),
             );
         });
     }

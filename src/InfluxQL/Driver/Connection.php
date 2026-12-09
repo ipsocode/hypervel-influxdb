@@ -419,7 +419,9 @@ class Connection extends DatabaseConnection
                 return $pretendResult;
             }
 
-            $statement = $this->getQueryGrammar()->substituteBindingsIntoRawSql($query, $this->prepareBindings($bindings));
+            /** @var array<int, mixed> $positional */
+            $positional = $this->prepareBindings($bindings);
+            $statement = $this->getQueryGrammar()->substituteBindingsIntoRawSql($query, $positional);
 
             $influxql = $this->getInfluxQL();
 
