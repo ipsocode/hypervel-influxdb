@@ -107,8 +107,9 @@ class InfluxDBServiceProvider extends ServiceProvider
 
             AboutCommand::add('InfluxDB', static fn (): array => [
                 'Version' => InstalledVersions::getPrettyVersion('ipsocode/hypervel-influxdb'),
+                // @phpstan-ignore hypervel.untypedConfigRead (`about` shows whatever is configured, malformed values included)
                 'Default connection' => $config->get('influxdb.default'),
-                'Connections' => implode(', ', array_keys($config->get('influxdb.connections', []))),
+                'Connections' => implode(', ', array_keys($config->array('influxdb.connections', []))),
             ]);
         }
     }

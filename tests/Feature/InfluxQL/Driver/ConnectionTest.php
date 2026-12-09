@@ -35,6 +35,7 @@ use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Swoole\Coroutine\CanceledException;
+use Throwable;
 use UnitEnum;
 
 /**
@@ -574,6 +575,21 @@ class ConnectionTest extends TestCase
         $this->expectException(CanceledException::class);
 
         DB::connection('influxql')->ping();
+    }
+
+    public function testAWrappedCancellationOfAPingIsNotTakenForAnUnhealthyServer(): void
+    {
+        $failure = new RuntimeException('Wrapped.', previous: new CanceledException('Canceled.'));
+        $this->pings['v1.localhost'] = $failure;
+        $thrown = null;
+
+        try {
+            DB::connection('influxql')->ping();
+        } catch (Throwable $exception) {
+            $thrown = $exception;
+        }
+
+        $this->assertSame($failure, $thrown);
     }
 
     public function testACanceledStatementIsNotWrappedInAQueryException(): void

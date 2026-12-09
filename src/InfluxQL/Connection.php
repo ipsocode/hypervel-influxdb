@@ -7,12 +7,12 @@ namespace Ipsocode\InfluxDB\InfluxQL;
 use Closure;
 use DateTimeInterface;
 use Exception;
+use Hypervel\Coroutine\Coroutine;
 use InfluxDB2\ApiException;
 use InfluxDB2\Client;
 use InvalidArgumentException;
 use Ipsocode\InfluxDB\InfluxQL\Grammars\Grammar;
 use stdClass;
-use Swoole\Coroutine\CanceledException;
 
 /**
  * Runs InfluxQL statements on one InfluxDB connection.
@@ -344,9 +344,13 @@ abstract class Connection
 
         try {
             return $callback($sql);
-        } catch (QueryException|CanceledException $exception) {
+        } catch (QueryException $exception) {
             throw $exception;
         } catch (Exception $exception) {
+            if (Coroutine::causedByCancellation($exception)) {
+                throw $exception;
+            }
+
             throw new QueryException($this->name, $sql, $bindings, $exception);
         }
     }

@@ -6,6 +6,7 @@ namespace Ipsocode\InfluxDB\Sql;
 
 use DateTimeInterface;
 use Generator;
+use Hypervel\Coroutine\Coroutine;
 use Hypervel\Database\Connection;
 use InfluxDB2\ApiException;
 use InvalidArgumentException;
@@ -14,7 +15,6 @@ use Ipsocode\InfluxDB\InfluxQL\Version;
 use Ipsocode\InfluxDB\Support\DetectsLostTransport;
 use LogicException;
 use stdClass;
-use Swoole\Coroutine\CanceledException;
 use Throwable;
 
 /**
@@ -200,9 +200,11 @@ class SqlConnection extends Connection
             $this->api->ping();
 
             return true;
-        } catch (CanceledException $exception) {
-            throw $exception;
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            if (Coroutine::causedByCancellation($exception)) {
+                throw $exception;
+            }
+
             return false;
         }
     }

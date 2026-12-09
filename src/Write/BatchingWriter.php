@@ -14,7 +14,6 @@ use InfluxDB2\WriteType;
 use Ipsocode\InfluxDB\Write\Concerns\ReportsFailures;
 use Ipsocode\InfluxDB\Write\Concerns\ResolvesWriteTarget;
 use Psr\Http\Message\ResponseInterface;
-use Swoole\Coroutine\CanceledException;
 use Throwable;
 
 /**
@@ -418,8 +417,9 @@ class BatchingWriter extends WriteApi
         try {
             try {
                 $failure = self::attempt(fn () => $this->deliver($batch));
-            } catch (CanceledException $exception) {
-                // Canceled mid-send, the batch is neither reported nor lost: it waits for the next flush.
+            } catch (Throwable $exception) {
+                // attempt() throws only a cancellation, however it is carried. Canceled mid-send, the
+                // batch is neither reported nor lost: it waits for the next flush.
                 $this->restore($batch);
                 $restored = true;
                 $this->scheduleFlush();

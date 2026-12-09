@@ -11,6 +11,7 @@ use DatePeriod;
 use DateTimeInterface;
 use Exception;
 use Hypervel\Contracts\Support\Arrayable;
+use Hypervel\Coroutine\Coroutine;
 use Hypervel\Support\Arr;
 use Hypervel\Support\Collection;
 use Hypervel\Support\Str;
@@ -22,7 +23,6 @@ use Ipsocode\InfluxDB\InfluxQL\Grammars\Grammar;
 use RuntimeException;
 use SortDirection;
 use stdClass;
-use Swoole\Coroutine\CanceledException;
 use UnitEnum;
 
 /**
@@ -1084,9 +1084,11 @@ class Builder
 
         try {
             $version = $this->connection->getServerVersion();
-        } catch (CanceledException $exception) {
-            throw $exception;
         } catch (Exception $exception) {
+            if (Coroutine::causedByCancellation($exception)) {
+                throw $exception;
+            }
+
             throw new QueryException($this->connection->getName(), $this->embedBindings($query, $bindings), $bindings, $exception);
         }
 

@@ -34,21 +34,25 @@ abstract class Measurement extends Model
     /**
      * The primary key for the model.
      */
+    // @phpstan-ignore hypervel.legacyModelProperty (a subclass's own #[Table] would replace this class's, losing the key)
     protected ?string $primaryKey = 'time';
 
     /**
      * The "type" of the primary key: a timestamp, as the server returns it.
      */
+    // @phpstan-ignore hypervel.legacyModelProperty (a subclass's own #[Table] would replace this class's, losing the key type)
     protected string $keyType = 'string';
 
     /**
      * Indicates if the IDs are auto-incrementing.
      */
+    // @phpstan-ignore hypervel.legacyModelProperty (a subclass property overrides this default, which the attribute would not allow)
     public bool $incrementing = false;
 
     /**
      * Indicates if the model should be timestamped.
      */
+    // @phpstan-ignore hypervel.legacyModelProperty (a subclass property overrides this default, which the attribute would not allow)
     public bool $timestamps = false;
 
     /**
@@ -56,6 +60,7 @@ abstract class Measurement extends Model
      *
      * @var array<string>
      */
+    // @phpstan-ignore hypervel.legacyModelProperty (a subclass's own guarding replaces this default)
     protected array $guarded = [];
 
     /**

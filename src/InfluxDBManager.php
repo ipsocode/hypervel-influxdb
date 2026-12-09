@@ -239,6 +239,7 @@ class InfluxDBManager
     {
         $versions = [];
 
+        // @phpstan-ignore hypervel.untypedConfigRead (any value is cast to a list of connections)
         foreach (array_keys((array) $this->config->get($this->getConfigName() . '.connections', [])) as $name) {
             try {
                 $options = $this->factory->make($this->getConnectionConfig((string) $name))->options;
@@ -417,6 +418,7 @@ class InfluxDBManager
      */
     public function getConnectionConfig(string $name): array
     {
+        // @phpstan-ignore hypervel.untypedConfigRead (any value is cast to an array, and a missing connection gets its own error)
         $connections = (array) $this->config->get($this->getConfigName() . '.connections', []);
 
         $config = $connections[$name] ?? null;
@@ -435,6 +437,7 @@ class InfluxDBManager
      */
     public function getDefaultConnection(): string
     {
+        // @phpstan-ignore hypervel.untypedConfigRead (any value is cast to a name, which connection() reports if unknown)
         return (string) $this->config->get($this->getConfigName() . '.default');
     }
 
