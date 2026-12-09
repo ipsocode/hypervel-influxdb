@@ -1,0 +1,85 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Model property Ipsocode\\InfluxDB\\Eloquent\\Measurement\:\:\$guarded should be replaced by attribute \#\[Unguarded\]\.$#'
+			identifier: hypervel.legacyModelProperty
+			count: 1
+			path: src/Eloquent/Measurement.php
+
+		-
+			message: '#^Model property Ipsocode\\InfluxDB\\Eloquent\\Measurement\:\:\$incrementing should be replaced by attribute \#\[WithoutIncrementing\]\.$#'
+			identifier: hypervel.legacyModelProperty
+			count: 1
+			path: src/Eloquent/Measurement.php
+
+		-
+			message: '#^Model property Ipsocode\\InfluxDB\\Eloquent\\Measurement\:\:\$keyType should be replaced by attribute \#\[Table\(key\: ''time'', keyType\: ''string''\)\]\.$#'
+			identifier: hypervel.legacyModelProperty
+			count: 1
+			path: src/Eloquent/Measurement.php
+
+		-
+			message: '#^Model property Ipsocode\\InfluxDB\\Eloquent\\Measurement\:\:\$primaryKey should be replaced by attribute \#\[Table\(key\: ''time'', keyType\: ''string''\)\]\.$#'
+			identifier: hypervel.legacyModelProperty
+			count: 1
+			path: src/Eloquent/Measurement.php
+
+		-
+			message: '#^Model property Ipsocode\\InfluxDB\\Eloquent\\Measurement\:\:\$timestamps should be replaced by attribute \#\[WithoutTimestamps\]\.$#'
+			identifier: hypervel.legacyModelProperty
+			count: 1
+			path: src/Eloquent/Measurement.php
+
+		-
+			message: '#^Read configuration with the typed getter that matches the values this caller accepts\.$#'
+			identifier: hypervel.untypedConfigRead
+			count: 3
+			path: src/InfluxDBManager.php
+
+		-
+			message: '#^Read configuration with the typed getter that matches the values this caller accepts\.$#'
+			identifier: hypervel.untypedConfigRead
+			count: 2
+			path: src/InfluxDBServiceProvider.php
+
+		-
+			message: '#^Catching CanceledException misses cancellation carried by another exception, which the catch on line 1089 handles as an ordinary failure\. Check Coroutine\:\:causedByCancellation\(\) in that catch instead\.$#'
+			identifier: hypervel.cancellation.exactType
+			count: 1
+			path: src/InfluxQL/Builder.php
+
+		-
+			message: '#^Catching CanceledException misses cancellation carried by another exception, which the catch on line 349 handles as an ordinary failure\. Check Coroutine\:\:causedByCancellation\(\) in that catch instead\.$#'
+			identifier: hypervel.cancellation.exactType
+			count: 1
+			path: src/InfluxQL/Connection.php
+
+		-
+			message: '#^Catching CanceledException misses cancellation carried by another exception, which the catch on line 269 handles as an ordinary failure\. Check Coroutine\:\:causedByCancellation\(\) in that catch instead\.$#'
+			identifier: hypervel.cancellation.exactType
+			count: 1
+			path: src/InfluxQL/Driver/Connection.php
+
+		-
+			message: '#^Catching CanceledException misses cancellation carried by another exception, which the catch on line 205 handles as an ordinary failure\. Check Coroutine\:\:causedByCancellation\(\) in that catch instead\.$#'
+			identifier: hypervel.cancellation.exactType
+			count: 1
+			path: src/Sql/SqlConnection.php
+
+		-
+			message: '#^Catching CanceledException misses cancellation carried by another exception, which the catch on line 41 handles as an ordinary failure\. Check Coroutine\:\:causedByCancellation\(\) in that catch instead\.$#'
+			identifier: hypervel.cancellation.exactType
+			count: 1
+			path: src/Write/BatchingWriter.php
+
+		-
+			message: '#^Catching CanceledException misses cancellation carried by another exception, which the catch on line 81 handles as an ordinary failure\. Check Coroutine\:\:causedByCancellation\(\) in that catch instead\.$#'
+			identifier: hypervel.cancellation.exactType
+			count: 1
+			path: src/Write/FailedBatchReplayer.php
+
+		-
+			message: '#^Catching CanceledException misses cancellation carried by another exception, which the catch on line 41 handles as an ordinary failure\. Check Coroutine\:\:causedByCancellation\(\) in that catch instead\.$#'
+			identifier: hypervel.cancellation.exactType
+			count: 1
+			path: src/Write/Failover.php
