@@ -293,7 +293,7 @@ class BatchingWriter extends WriteApi
         $this->batches[$key]['points'] += $points;
         $this->batches[$key]['bytes'] += 1 + $bytes;
         $this->buffered += $points;
-        $this->bufferedSince ??= hrtime(true); // @phpstan-ignore assign.propertyType (hrtime(true) is an int on 64-bit PHP)
+        $this->bufferedSince ??= hrtime(true);
 
         if ($this->batches[$key]['points'] >= $this->batching->batchSize || $this->batches[$key]['bytes'] >= $this->batching->batchBytes) {
             $this->dispatch($this->take($key));
@@ -391,7 +391,7 @@ class BatchingWriter extends WriteApi
 
         $this->sending -= $batch->points;
         $this->buffered += $batch->points;
-        $this->bufferedSince ??= hrtime(true); // @phpstan-ignore assign.propertyType (hrtime(true) is an int on 64-bit PHP)
+        $this->bufferedSince ??= hrtime(true);
 
         $this->batches[$key] ??= self::emptyBatch($batch->bucket, $batch->org, $batch->precision);
         $this->batches[$key]['lines'] = [$batch->payload, ...$this->batches[$key]['lines']];
