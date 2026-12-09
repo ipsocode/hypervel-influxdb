@@ -31,7 +31,9 @@ use Ipsocode\InfluxDB\Tests\TestCase;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\RequestInterface;
+use RuntimeException;
 use Swoole\Coroutine\CanceledException;
+use Throwable;
 
 /**
  * The `influxdb` database driver, on an InfluxDB 3 connection whose transport is a Guzzle mock
@@ -541,6 +543,21 @@ class SqlConnectionTest extends TestCase
         $this->expectException(CanceledException::class);
 
         DB::connection('influxdb')->ping();
+    }
+
+    public function testAWrappedCancellationOfAPingIsNotTakenForAnUnhealthyServer(): void
+    {
+        $failure = new RuntimeException('Wrapped.', previous: new CanceledException('Canceled.'));
+        $this->responses->append($failure);
+        $thrown = null;
+
+        try {
+            DB::connection('influxdb')->ping();
+        } catch (Throwable $exception) {
+            $thrown = $exception;
+        }
+
+        $this->assertSame($failure, $thrown);
     }
 
     public function testADisconnectedConnectionLetsGoOfItsTransportAndReconnectsForItsNextStatement(): void

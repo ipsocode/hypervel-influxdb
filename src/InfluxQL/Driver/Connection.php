@@ -8,6 +8,7 @@ use Closure;
 use DateTimeInterface;
 use Generator;
 use Hypervel\Contracts\Database\Query\Expression as ExpressionContract;
+use Hypervel\Coroutine\Coroutine;
 use Hypervel\Database\Connection as DatabaseConnection;
 use InfluxDB2\ApiException;
 use InvalidArgumentException;
@@ -21,7 +22,6 @@ use Ipsocode\InfluxDB\Support\DetectsLostTransport;
 use LogicException;
 use RuntimeException;
 use stdClass;
-use Swoole\Coroutine\CanceledException;
 use Throwable;
 
 /**
@@ -264,9 +264,11 @@ class Connection extends DatabaseConnection
             $this->influxql->getQueryApi()->ping();
 
             return true;
-        } catch (CanceledException $exception) {
-            throw $exception;
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            if (Coroutine::causedByCancellation($exception)) {
+                throw $exception;
+            }
+
             return false;
         }
     }
@@ -417,7 +419,9 @@ class Connection extends DatabaseConnection
                 return $pretendResult;
             }
 
-            $statement = $this->getQueryGrammar()->substituteBindingsIntoRawSql($query, $this->prepareBindings($bindings));
+            /** @var array<int, mixed> $positional */
+            $positional = $this->prepareBindings($bindings);
+            $statement = $this->getQueryGrammar()->substituteBindingsIntoRawSql($query, $positional);
 
             $influxql = $this->getInfluxQL();
 

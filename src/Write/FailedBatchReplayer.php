@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Ipsocode\InfluxDB\Write;
 
 use Closure;
+use Hypervel\Coroutine\Coroutine;
 use InfluxDB2\Client;
 use InfluxDB2\WriteApi;
 use InfluxDB2\WriteType;
 use InvalidArgumentException;
-use Swoole\Coroutine\CanceledException;
 use Throwable;
 
 /**
@@ -75,10 +75,12 @@ class FailedBatchReplayer
                 try {
                     $this->write($batch, $name);
                     ++$written;
-                } catch (CanceledException $exception) {
-                    // Canceled mid-write, the batch keeps its attempts and stays in the store.
-                    throw $exception;
                 } catch (Throwable $exception) {
+                    // Canceled mid-write, the batch keeps its attempts and stays in the store.
+                    if (Coroutine::causedByCancellation($exception)) {
+                        throw $exception;
+                    }
+
                     $again = $batch->replayFailed($exception);
 
                     ($again->attempts >= $maxAttempts ? new LogFailureStore : $store)->store($again);

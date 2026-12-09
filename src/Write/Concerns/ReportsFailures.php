@@ -6,7 +6,7 @@ namespace Ipsocode\InfluxDB\Write\Concerns;
 
 use Hypervel\Container\Container;
 use Hypervel\Contracts\Debug\ExceptionHandler;
-use Swoole\Coroutine\CanceledException;
+use Hypervel\Coroutine\Coroutine;
 use Throwable;
 
 /**
@@ -36,9 +36,11 @@ trait ReportsFailures
     {
         try {
             $callback();
-        } catch (CanceledException $exception) {
-            throw $exception;
         } catch (Throwable $exception) {
+            if (Coroutine::causedByCancellation($exception)) {
+                throw $exception;
+            }
+
             return $exception;
         }
 

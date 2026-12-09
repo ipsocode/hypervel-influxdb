@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Swoole\Coroutine\CanceledException;
+use Throwable;
 
 use function Hypervel\Coroutine\parallel;
 
@@ -804,6 +805,25 @@ class BatchingWriterTest extends TestCase
 
         $this->assertSame([['cpu load=1i 1'], ['cpu load=1i 1']], $this->sentBatches());
         $this->assertSame(0, $writer->getPendingPoints());
+    }
+
+    public function testAWrappedCancellationOfASendIsThrownOnRatherThanReported(): void
+    {
+        $failure = new RuntimeException('Wrapped.', previous: new CanceledException('Canceled.'));
+        $reported = Exceptions::fake();
+        $writer = $this->writer(responses: [$failure]);
+        $writer->write('cpu load=1i 1');
+        $thrown = null;
+
+        try {
+            $writer->flush();
+        } catch (Throwable $exception) {
+            $thrown = $exception;
+        }
+
+        $this->assertSame($failure, $thrown);
+        $reported->assertNothingReported();
+        $this->assertSame(1, $writer->getPendingPoints());
     }
 
     public function testACancelledSendKeepsItsBatchAheadOfThePointsBufferedSince(): void

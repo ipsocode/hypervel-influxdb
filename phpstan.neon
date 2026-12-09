@@ -9,7 +9,6 @@ includes:
     # installer off, so both are included by path, as static-analysis.md says to without it.
     - vendor/hypervel/components/src/phpstan/extension.neon
     - vendor/phpstan/phpstan-deprecation-rules/rules.neon
-    - phpstan-baseline.neon
 
 parameters:
     level: 8
