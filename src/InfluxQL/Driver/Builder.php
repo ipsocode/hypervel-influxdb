@@ -96,6 +96,23 @@ class Builder extends QueryBuilder
     }
 
     /**
+     * Select from a measurement, or from a subquery without a name.
+     *
+     * The parent names an unnamed subquery `hypervel_table`, which InfluxQL cannot write, so a
+     * subquery goes to fromSub() with the name it was given, if any.
+     *
+     * @param  Closure|QueryBuilder|EloquentBuilder<*>|Relation<*, *, *>|ExpressionContract|string  $table
+     */
+    public function from(Closure|QueryBuilder|EloquentBuilder|Relation|ExpressionContract|string $table, ?string $as = null): static
+    {
+        if ($table instanceof Closure || $table instanceof QueryBuilder || $table instanceof EloquentBuilder || $table instanceof Relation) {
+            return $this->fromSub($table, $as);
+        }
+
+        return parent::from($table, $as);
+    }
+
+    /**
      * Select from a subquery, which InfluxQL writes without a name.
      *
      * The name is optional, so that from() takes a Closure on its own.
