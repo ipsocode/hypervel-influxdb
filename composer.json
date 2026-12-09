@@ -74,9 +74,6 @@
         "allow-plugins": {
             "php-http/discovery": true,
             "tbachert/spi": false
-        },
-        "platform": {
-            "ext-swoole": "6.3.0"
         }
     },
     "scripts": {
