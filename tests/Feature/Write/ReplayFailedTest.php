@@ -18,6 +18,7 @@ use Mockery as m;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Swoole\Coroutine\CanceledException;
+use Throwable;
 
 /**
  * Replaying the batches a ReplayableFailureStore kept, through the manager and the command.
@@ -98,6 +99,23 @@ class ReplayFailedTest extends TestCase
         }
 
         $this->assertCount(1, $store->batches);
+        $this->assertSame(['cpu a=1i 1', 1], [$store->batches[0]->payload, $store->batches[0]->attempts]);
+    }
+
+    public function testAReplayWithAWrappedCancellationLeavesItsBatchAsItWas(): void
+    {
+        $failure = new RuntimeException('Wrapped.', previous: new CanceledException('Canceled.'));
+        $store = $this->store([$this->failed('cpu a=1i 1', 1)]);
+        $this->connection($store, [$failure], ['maxAttempts' => 2]);
+        $thrown = null;
+
+        try {
+            $this->app->get(InfluxDBManager::class)->replayFailed('main');
+        } catch (Throwable $exception) {
+            $thrown = $exception;
+        }
+
+        $this->assertSame($failure, $thrown);
         $this->assertSame(['cpu a=1i 1', 1], [$store->batches[0]->payload, $store->batches[0]->attempts]);
     }
 

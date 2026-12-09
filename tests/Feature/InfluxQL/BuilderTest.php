@@ -752,6 +752,39 @@ class BuilderTest extends TestCase
     }
 
     #[UnitTest]
+    public function testAWrappedCancellationOfAQueryIsNotWrappedInAQueryException(): void
+    {
+        $failure = new RuntimeException('Wrapped.', previous: new CanceledException('Canceled.'));
+        $query = $this->connection([$failure])->table('cpu');
+        $thrown = null;
+
+        try {
+            $query->get();
+        } catch (Throwable $exception) {
+            $thrown = $exception;
+        }
+
+        $this->assertSame($failure, $thrown);
+    }
+
+    #[UnitTest]
+    public function testAWrappedCancellationOfAVersionCheckIsNotWrappedInAQueryException(): void
+    {
+        $failure = new RuntimeException('Wrapped.', previous: new CanceledException('Canceled.'));
+        $this->pingVersion = null;
+        $query = $this->connection([$failure])->table('cpu');
+        $thrown = null;
+
+        try {
+            $query->get();
+        } catch (Throwable $exception) {
+            $thrown = $exception;
+        }
+
+        $this->assertSame($failure, $thrown);
+    }
+
+    #[UnitTest]
     public function testAValueWithoutALiteralFailsBeforeAnythingIsSent(): void
     {
         $query = $this->connection([self::emptyResponse()])->table('cpu')->whereIn('host', ['web1', null]);
