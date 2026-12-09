@@ -45,15 +45,19 @@ server of its own.
 
 ### Pins in `composer.json`
 
-Three things in `composer.json` hold a version back on purpose. Each says when
+Two things in `composer.json` hold a version back on purpose. Each says when
 it was set, why, and what lets it go; #19 lists everything that changes when
 Hypervel 0.4 is released.
 
 | Pin | Since | Why | It goes when |
 |---|---|---|---|
 | `"phpunit/phpunit": "~13.4.3"` | 2026-10-20 (`13.3.*` earlier that day, `>=13.0.3 <13.4` from 2026-10-02) | The constraint `hypervel/components` keeps in its own `require-dev`, with ParaTest `^7.27.2`, its floor for PHPUnit 13.4. Components' parallel runner builds PHPUnit's internal `PhpHandler`, whose constructor changed in 13.4.0, so an untested minor release can break `--parallel`, and with it `composer test:coverage`, before any test runs; Testbench conflicts with 13.5. | `hypervel/components` lifts its own constraint, once Testbench is verified on PHPUnit 13.5: move this one to match. Composer never reads a dependency's `require-dev`, and Dependabot is told to leave PHPUnit alone, so this is done by hand. |
-| `"config": {"platform": {"ext-swoole": "6.3.0"}}` | 2026-12-09 (`6.3.0RC1` from 2026-10-19) | `hypervel/components` `0.4.x-dev` requires `ext-swoole` `^6.3.0-stable` and runs its own tests on Swoole 6.3.0, its floor; the CI image runs 6.3.1, which satisfies it. The pin makes every install resolve for that floor, whatever the machine running Composer has; a pin below what components requires fails resolution, as `6.3.0RC1` did once components required a stable release. | `hypervel/components` raises its `ext-swoole` floor: move the pin to match. Dependabot never reads `config.platform`, so this one is moved by hand. |
 | `"hypervel/components": "0.4.x-dev"`, with `"minimum-stability": "dev"` and `"prefer-stable": true` | the first release | Hypervel 0.4 exists only as the `0.4.x-dev` branch. | Hypervel 0.4 is released: require `^0.4` and drop both stability keys (#19). |
+
+Swoole is not pinned. `composer.json` has no `config.platform` entry, so Composer checks the
+Swoole extension of the PHP it runs on against the `ext-swoole` requirement of
+`hypervel/components`, and an install on a Swoole the framework does not support fails instead
+of resolving. `composer check-platform-reqs` shows that check for an installed tree.
 
 ## Checks
 
